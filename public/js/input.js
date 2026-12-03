@@ -121,7 +121,7 @@ export class Input {
     const k = this.enabled ? this.keys : new Set();
     let fwd = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
     let strafe = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0);
-    let rot = (k.has('KeyQ') || k.has('ArrowLeft') ? 1 : 0) - (k.has('KeyE') || k.has('ArrowRight') ? 1 : 0);
+    let rot = (k.has('KeyJ') || k.has('KeyQ') || k.has('ArrowLeft') ? 1 : 0) - (k.has('KeyL') || k.has('KeyE') || k.has('ArrowRight') ? 1 : 0);
     let intake = k.has('ShiftLeft') || k.has('ShiftRight');
     let align = k.has('Space');
     let climb = k.has('KeyH');

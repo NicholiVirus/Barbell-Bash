@@ -48,7 +48,7 @@ Render supplies `PORT` itself; the server reads it.
 
 | Action | Keyboard | Gamepad |
 |---|---|---|
-| Drive / rotate | WASD · Q/E | Left stick · right stick |
+| Drive / rotate | WASD · J/L (or Q/E) | Left stick · right stick |
 | Intake (hold) | Shift | RT |
 | Auto-align (hold) | Space | LT |
 | Elevator L1–L4 · stow | 1–4 · R | A/B/X/Y · LB |
