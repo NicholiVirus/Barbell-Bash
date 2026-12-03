@@ -1,0 +1,13 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repo. One free web service.
+services:
+  - type: web
+    name: barbell-dash-sim
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

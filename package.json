@@ -1,0 +1,21 @@
+{
+  "name": "barbell-dash-sim",
+  "version": "0.1.0",
+  "description": "Web-based multiplayer robot sim of Team 2485's 2026 Fall CADathon game, BARBELL DASH",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.3.0",
+    "three": "^0.180.0",
+    "ws": "^8.22.0"
+  }
+}

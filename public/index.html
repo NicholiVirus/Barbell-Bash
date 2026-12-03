@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Barbell Dash Sim</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='29' width='48' height='6' rx='2' fill='%23e9ecef'/%3E%3Crect x='10' y='16' width='7' height='32' rx='2' fill='%232fa64a'/%3E%3Crect x='47' y='16' width='7' height='32' rx='2' fill='%232fa64a'/%3E%3Crect x='18' y='20' width='5' height='24' rx='2' fill='%23f2c81d'/%3E%3Crect x='41' y='20' width='5' height='24' rx='2' fill='%23f2c81d'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script type="importmap">
+      { "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }
+    </script>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+
+    <!-- ============================== MAIN MENU -->
+    <section id="menu" class="screen">
+      <div class="menu-card">
+        <div class="brand">
+          <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="4" y="29" width="56" height="6" rx="2" fill="#e9ecef" />
+            <rect x="8" y="14" width="8" height="36" rx="2" fill="#2fa64a" />
+            <rect x="48" y="14" width="8" height="36" rx="2" fill="#2fa64a" />
+            <rect x="17" y="19" width="6" height="26" rx="2" fill="#f2c81d" />
+            <rect x="41" y="19" width="6" height="26" rx="2" fill="#f2c81d" />
+          </svg>
+          <div>
+            <div class="brand-kicker">2485 Overclocked · Fall CADathon 2026</div>
+            <h1>BARBELL <span>DASH</span></h1>
+            <div class="brand-sub">Web multiplayer robot simulator</div>
+          </div>
+        </div>
+
+        <div class="profile">
+          <label>Driver name<input id="in-name" maxlength="20" placeholder="Driver" /></label>
+          <label>Team #<input id="in-team" maxlength="5" inputmode="numeric" placeholder="2485" /></label>
+          <label class="wide">Robot<select id="in-robot"></select></label>
+          <p id="robot-blurb" class="muted small"></p>
+          <details class="config wide" id="cfg">
+            <summary>Mechanisms <span id="cfg-summary" class="muted small"></span></summary>
+            <div class="config-grid">
+              <label class="check"><input type="checkbox" id="cfg-barbell" /> BARBELL gripper</label>
+              <label class="check"><input type="checkbox" id="cfg-plate" /> PLATE gripper</label>
+              <label class="check"><input type="checkbox" id="cfg-dumbbell" /> DUMBBELL intake</label>
+              <label class="check"><input type="checkbox" id="cfg-loader" /> Onboard PLATE loader</label>
+              <label class="check"><input type="checkbox" id="cfg-climber" /> NET climber</label>
+              <label>Elevator reaches
+                <select id="cfg-level"><option value="0">No elevator</option><option value="1">L1 (14")</option><option value="2">L2 (35")</option><option value="3">L3 (56")</option><option value="4">L4 (77")</option></select>
+              </label>
+            </div>
+            <p class="muted small">Pick the <b>Custom robot</b> to change these; presets show their build.</p>
+          </details>
+        </div>
+
+        <div class="menu-buttons">
+          <button class="btn primary big" data-action="practice">Practice <small>offline · vs bots</small></button>
+          <button class="btn big" data-action="quick">Quick Play <small>online</small></button>
+          <div class="row">
+            <button class="btn" data-action="create">Create Room</button>
+            <button class="btn ghost" data-action="create-private">Private Room</button>
+          </div>
+          <div class="row join">
+            <input id="in-code" maxlength="4" placeholder="CODE" autocomplete="off" />
+            <button class="btn" data-action="join">Join</button>
+          </div>
+          <div class="row">
+            <button class="btn ghost" data-action="controls">Controls</button>
+            <button class="btn ghost" data-action="settings">Settings</button>
+            <button class="btn ghost" data-action="rules">Game Rules</button>
+          </div>
+        </div>
+        <div id="net-status" class="muted small"></div>
+      </div>
+    </section>
+
+    <!-- ============================== PRACTICE SETUP -->
+    <section id="practice" class="screen hidden">
+      <div class="panel narrow">
+        <h2>Practice Match</h2>
+        <div class="form-grid">
+          <label>Alliance
+            <select id="pr-alliance"><option value="red">Red</option><option value="blue">Blue</option></select>
+          </label>
+          <label>Driver station
+            <select id="pr-station"><option>1</option><option selected>2</option><option>3</option></select>
+          </label>
+          <label>Alliance partners (bots)
+            <select id="pr-allies"><option>0</option><option>1</option><option selected>2</option></select>
+          </label>
+          <label>Opponents (bots)
+            <select id="pr-opps"><option>0</option><option>1</option><option>2</option><option selected>3</option></select>
+          </label>
+          <label>Bot skill
+            <select id="pr-skill"><option value="0.6">Rookie</option><option value="0.85">Veteran</option><option value="1" selected>Einstein</option></select>
+          </label>
+          <label class="check"><input type="checkbox" id="pr-preload" checked /> Robots start with a preloaded BARBELL</label>
+        </div>
+        <div class="bot-head"><h3>Bot robots</h3><button class="btn tiny ghost" data-action="bots-random">🎲 Randomize all</button></div>
+        <div id="pr-bots" class="bot-list"></div>
+        <div class="row end">
+          <button class="btn ghost" data-action="back">Back</button>
+          <button class="btn primary" data-action="practice-start">Start Match</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== LOBBY -->
+    <section id="lobby" class="screen hidden">
+      <div class="panel lobby-panel">
+        <div class="lobby-head">
+          <div>
+            <div class="muted small">ROOM CODE</div>
+            <div class="code" id="lobby-code">----</div>
+          </div>
+          <div class="lobby-actions">
+            <button class="btn ghost" data-action="copy-link">Copy invite link</button>
+            <button class="btn ghost" data-action="leave">Leave</button>
+          </div>
+        </div>
+        <div class="alliances">
+          <div class="alliance red"><h3>RED ALLIANCE</h3><div class="slots" data-alliance="red"></div></div>
+          <div class="alliance blue"><h3>BLUE ALLIANCE</h3><div class="slots" data-alliance="blue"></div></div>
+        </div>
+        <div class="lobby-foot">
+          <div class="spectators"><span class="muted small">SPECTATORS</span> <span id="lobby-specs">—</span> <button class="btn tiny ghost" data-action="spectate">Spectate</button></div>
+          <div class="row">
+            <label class="check"><input type="checkbox" id="lobby-preload" checked /> Preloaded BARBELLS</label>
+            <button class="btn ghost host-only" data-action="fill-bots">Fill with bots</button>
+            <button class="btn primary host-only" data-action="start">Start Match</button>
+            <span class="muted small guest-only">Waiting for host to start…</span>
+          </div>
+        </div>
+        <div class="chat">
+          <div class="chat-log" id="chat-log"></div>
+          <input id="chat-in" maxlength="160" placeholder="Chat (Enter to send)" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== IN-GAME HUD -->
+    <section id="hud" class="hidden">
+      <div class="scorebar">
+        <div class="sb-side red">
+          <div class="sb-rp" id="rp-red"></div>
+          <div class="sb-score" id="score-red">0</div>
+        </div>
+        <div class="sb-mid">
+          <div class="sb-phase" id="phase">AUTO</div>
+          <div class="sb-time" id="clock">2:30</div>
+        </div>
+        <div class="sb-side blue">
+          <div class="sb-score" id="score-blue">0</div>
+          <div class="sb-rp" id="rp-blue"></div>
+        </div>
+      </div>
+      <div class="sb-inv">
+        <div class="inv red" id="inv-red"></div>
+        <div class="inv blue" id="inv-blue"></div>
+      </div>
+      <div id="banner" class="banner"></div>
+      <div id="toasts" class="toasts"></div>
+      <div id="hint" class="hint"></div>
+      <canvas id="minimap" width="330" height="166"></canvas>
+      <div class="netstat hidden" id="netstat"></div>
+      <div class="robot-status" id="robot-status">
+        <div class="rs-title" id="rs-title">—</div>
+        <div class="rs-held" id="rs-held"></div>
+        <div class="rs-elev" id="rs-elev"></div>
+        <div class="rs-tags" id="rs-tags"></div>
+      </div>
+      <div class="keys-hint" id="keys-hint">
+        <b>WASD</b> drive · <b>Q/E</b> turn · <b>Shift</b> intake · <b>Space</b> align · <b>1–4</b> L1–L4 · <b>R</b> stow · <b>F</b> score · <b>Z/X</b> load L/R sleeve · <b>G</b> eject · <b>H</b> climb · <b>C</b> camera · <b>Esc</b> menu
+      </div>
+      <div class="ingame-chat hidden" id="ingame-chat">
+        <div class="chat-log" id="chat-log2"></div>
+        <input id="chat-in2" maxlength="160" placeholder="Say something…" />
+      </div>
+    </section>
+
+    <!-- ============================== PAUSE -->
+    <section id="pause" class="screen hidden">
+      <div class="panel narrow center">
+        <h2>Paused</h2>
+        <p class="muted small" id="pause-note"></p>
+        <div class="col">
+          <button class="btn primary" data-action="resume">Resume</button>
+          <button class="btn" data-action="restart">Restart Match</button>
+          <button class="btn ghost" data-action="controls">Controls</button>
+          <button class="btn ghost" data-action="settings">Settings</button>
+          <button class="btn ghost" data-action="quit">Quit to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== RESULTS -->
+    <section id="results" class="screen hidden">
+      <div class="panel results-panel">
+        <div class="res-banner" id="res-banner">RED WINS</div>
+        <div class="res-scores">
+          <div class="res-score red" id="res-red">0</div>
+          <div class="res-vs">FINAL</div>
+          <div class="res-score blue" id="res-blue">0</div>
+        </div>
+        <table class="breakdown" id="res-table"></table>
+        <div class="res-rp" id="res-rp"></div>
+        <div class="row end">
+          <button class="btn ghost" data-action="quit">Main Menu</button>
+          <button class="btn primary" data-action="again">Play Again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== MODALS -->
+    <section id="modal" class="screen hidden">
+      <div class="panel modal-panel">
+        <button class="close" data-action="close-modal" aria-label="Close">×</button>
+        <div id="modal-body"></div>
+      </div>
+    </section>
+
+    <template id="tpl-controls">
+      <h2>Controls</h2>
+      <div class="two-col">
+        <div>
+          <h4>Keyboard</h4>
+          <table class="keys">
+            <tr><td>W A S D</td><td>Drive (field-oriented from your camera)</td></tr>
+            <tr><td>Q / E · ← / →</td><td>Rotate</td></tr>
+            <tr><td>Ctrl (hold)</td><td>Slow mode for lining up</td></tr>
+            <tr><td>Shift (hold)</td><td>Intake: SMALL RACK BARBELL, your BIG RACK HEAVY PLATE, carpet pieces, LIGHT PLATES at your FRONT DESK</td></tr>
+            <tr><td>Space (hold)</td><td>Auto-align to the nearest spot for what you carry (rack face, BARBELL end, BIG RACK, SMALL RACK, FRONT DESK, NET)</td></tr>
+            <tr><td>1 / 2 / 3 / 4</td><td>Elevator to hook level L1–L4</td></tr>
+            <tr><td>R</td><td>Stow elevator</td></tr>
+            <tr><td>F (hold)</td><td>Score: hang the BARBELL, slide a PLATE onto a racked BARBELL end, drop a DUMBBELL in your BIG RACK</td></tr>
+            <tr><td>Z / X</td><td>Onboard loader: slide the held PLATE onto your BARBELL's left / right SLEEVE</td></tr>
+            <tr><td>G</td><td>Eject (PLATE, then DUMBBELL, then BARBELL)</td></tr>
+            <tr><td>H (hold)</td><td>Climb your NET GAINS (TELEOP, lined up square at the NET)</td></tr>
+            <tr><td>C</td><td>Cycle camera</td></tr>
+            <tr><td>V</td><td>Toggle field / robot oriented</td></tr>
+            <tr><td>M</td><td>Toggle mini-map</td></tr>
+            <tr><td>T</td><td>Chat (online)</td></tr>
+            <tr><td>Esc</td><td>Pause / menu</td></tr>
+          </table>
+        </div>
+        <div>
+          <h4>Gamepad (Xbox layout)</h4>
+          <table class="keys">
+            <tr><td>Left stick</td><td>Drive</td></tr>
+            <tr><td>Right stick</td><td>Rotate</td></tr>
+            <tr><td>RT</td><td>Intake</td></tr>
+            <tr><td>LT (hold)</td><td>Auto-align</td></tr>
+            <tr><td>RB</td><td>Score</td></tr>
+            <tr><td>A / B / X / Y</td><td>L1 / L2 / L3 / L4</td></tr>
+            <tr><td>LB</td><td>Stow</td></tr>
+            <tr><td>D-pad ← / →</td><td>Load PLATE on left / right SLEEVE</td></tr>
+            <tr><td>D-pad ↓</td><td>Eject</td></tr>
+            <tr><td>D-pad ↑ (hold)</td><td>Climb</td></tr>
+            <tr><td>View</td><td>Camera</td></tr>
+            <tr><td>L-stick click</td><td>Field / robot oriented</td></tr>
+            <tr><td>R-stick click</td><td>Mini-map</td></tr>
+            <tr><td>Menu</td><td>Pause / resume</td></tr>
+            <tr><td>Menus</td><td>D-pad / left stick to move, A to select, B to go back</td></tr>
+          </table>
+        </div>
+      </div>
+      <h4>How to score</h4>
+      <ol class="small">
+        <li><b>BARBELLS</b>: face your SMALL RACK (scoring-table side) and hold <b>Shift</b> to lift one out. Raise to a level (<b>1–4</b>), line up square to a face of your rack (<b>Space</b>) and press <b>F</b> to set it on the hooks.</li>
+        <li><b>PLATES</b>: HEAVY PLATES come off your own BIG RACK (alliance wall); LIGHT PLATES come from your FRONT DESK in the far corner — sit at the chute with <b>Shift</b> held in TELEOP. Load them onto a racked BARBELL from its end (elevator at that level, <b>F</b>), or onto the BARBELL you carry with <b>Z/X</b> before hanging it.</li>
+        <li><b>Balance</b>: a BARBELL TIPS when one SLEEVE carries more than 6 lb more than the other (LIGHT = 1.5 lb, HEAVY = 3 lb) — everything on it falls to the carpet.</li>
+        <li><b>DUMBBELLS</b>: grab them from the neutral DUMBBELL RACKS (far side) and drop them in the slots along your BIG RACK (<b>F</b>), 2 per slot.</li>
+        <li><b>ENDGAME</b>: hold <b>H</b> while lined up square at your NET GAINS (tower end facing your wall) to climb: 20 / 45 / 70 points for 1 / 2 / 3 robots.</li>
+        <li>Everything on the field is scored twice: once when AUTO ends and again when the match ends.</li>
+      </ol>
+    </template>
+
+    <template id="tpl-rules">
+      <h2>Barbell Dash — scoring</h2>
+      <div class="two-col">
+        <table class="keys">
+          <tr><th></th><th>L1</th><th>L2</th><th>L3</th><th>L4</th></tr>
+          <tr><td>BARBELL (auto = teleop)</td><td>3</td><td>2</td><td>3</td><td>5</td></tr>
+          <tr><td>LIGHT PLATE (teleop only)</td><td>3</td><td>2</td><td>3</td><td>5</td></tr>
+          <tr><td>HEAVY PLATE (auto = teleop)</td><td>5</td><td>4</td><td>5</td><td>10</td></tr>
+        </table>
+        <table class="keys">
+          <tr><td>DUMBBELL in your BIG RACK</td><td>3</td></tr>
+          <tr><td>LEAVE (AUTO)</td><td>3</td></tr>
+          <tr><td>NET climb: 1 / 2 / 3 robots</td><td>20 / 45 / 70</td></tr>
+          <tr><td>MINOR / MAJOR FOUL (to opponent)</td><td>5 / 15</td></tr>
+          <tr><td>Win / Tie</td><td>3 / 1 RP</td></tr>
+          <tr><td>MUSCLE BUILDER — 8 BARBELLS, 35 LIGHT + 10 HEAVY PLATES</td><td>1 RP</td></tr>
+          <tr><td>MOVEMENT — 51+ points from LEAVE + climb</td><td>1 RP</td></tr>
+          <tr><td>BALANCED LIFTER — 10 DUMBBELLS, 6 BARBELLS, 30 PLATES</td><td>1 RP</td></tr>
+        </table>
+      </div>
+      <p class="small muted">
+        Match: 15 s AUTO + 2:15 TELEOP (last 20 s = ENDGAME). Hold at most one of each element (G02). Called automatically: crossing the CENTERLINE in AUTO (MAJOR), contact with an opponent inside its FRONT DESK,
+        GAINS TOWER or SMALL RACK ZONE (MINOR), touching a robot climbing its NET (MAJOR, G06), PINNING for more than 3 s (MINOR). Only the owning alliance may take HEAVY PLATES from a BIG RACK, and robots
+        never touch the opposing tower (G101). Foul values follow REBUILT, as the manual says. Based on the Barbell Dash Game Manual V2.
+      </p>
+    </template>
+
+    <template id="tpl-settings">
+      <h2>Settings</h2>
+      <div class="form-grid">
+        <label>Default camera
+          <select data-setting="camera">
+            <option value="driver">Driver station</option>
+            <option value="chase">Chase</option>
+            <option value="top">Overhead</option>
+            <option value="broadcast">Broadcast</option>
+          </select>
+        </label>
+        <label>Graphics
+          <select data-setting="quality">
+            <option value="high">High (shadows)</option>
+            <option value="low">Low (fast)</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" data-setting="fieldOriented" /> Field-oriented drive</label>
+        <label class="check"><input type="checkbox" data-setting="minimap" /> Show mini-map</label>
+        <label class="check"><input type="checkbox" data-setting="sound" /> Sound effects</label>
+      </div>
+    </template>
+
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>
