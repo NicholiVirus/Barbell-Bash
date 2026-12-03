@@ -20,11 +20,13 @@ Open <http://localhost:3000>. Use `npm run dev` to restart the server automatica
 
 ## Deploy on Render
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/NicholiVirus/Barbell-Bash)
+
 The repo includes a **Blueprint** (`render.yaml`): one free Node web service.
 
-1. Push this repo to GitHub.
-2. In the Render dashboard, choose **New → Blueprint** and connect the repo and branch.
-3. Click **Apply**. Render runs `npm ci`, then `npm start`, and checks `/healthz`.
+1. Click the button above while signed in to Render. You can also choose **New → Blueprint** in the dashboard and pick this repo and branch.
+2. If Render asks, connect GitHub and give it access to this repo. Without that, pushes don't deploy on their own.
+3. Click **Apply** (or **Deploy Blueprint**). Render runs `npm ci`, then `npm start`, and checks `/healthz`.
 4. Open the `https://<service>.onrender.com` URL. Share `…/?room=ABCD` links to invite people to a room.
 
 To set it up by hand instead, choose **New → Web Service** with these settings:
